@@ -94,7 +94,6 @@ export default function ItemsPage() {
   const createItem = async (payload) => {
     await api.post("/items", payload);
     setAdding(false);
-    setNotice({ type: "success", text: "Note added to your notebook." });
     await reload();
   };
 

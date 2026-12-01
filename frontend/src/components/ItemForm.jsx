@@ -63,10 +63,10 @@ export default function ItemForm({ item, categories, tags = [], defaultCategoryI
           <p className="mb-1 font-mono text-[9px] uppercase tracking-[.18em] text-[#7c8b80]">{item ? "Refine a thought" : "A new page"}</p>
           <h3 className="font-display m-0 text-2xl font-medium text-[#244032]">{item ? "Edit note" : "Capture a thought"}</h3>
         </div>
-        {!item && <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {onCancel && <Button type="button" variant="ghost" onClick={onCancel} className="h-10 rounded-xl px-2.5 text-xs text-[#657368] sm:px-3">Cancel</Button>}
-          <Button type="submit" disabled={saving} className="h-10 rounded-xl bg-[#244b3d] px-3 text-xs text-white hover:bg-[#1c3c30] sm:px-4">{saving ? "Adding…" : submitLabel}</Button>
-        </div>}
+          <Button type="submit" disabled={saving} className="add-note-cta h-11 rounded-xl px-4 text-sm font-semibold text-white shadow-sm shadow-[#c97a5c]/25 sm:px-6">{saving ? (item ? "Saving…" : "Adding…") : submitLabel}</Button>
+        </div>
       </div>
 
       {error && <MessageBanner id={`item-error-${listId}`} title="Could not save" className="my-0">{error}</MessageBanner>}
@@ -112,10 +112,6 @@ export default function ItemForm({ item, categories, tags = [], defaultCategoryI
         </label>
       </div>
 
-      {item && <div className="flex flex-col-reverse justify-end gap-2 border-t border-[#e8e9e2] pt-4 sm:flex-row">
-        {onCancel && <Button type="button" variant="ghost" onClick={onCancel} className="rounded-xl text-[#657368]">Cancel</Button>}
-        <Button type="submit" disabled={saving} className="rounded-xl bg-[#244b3d] px-5 text-white hover:bg-[#1c3c30]">{saving ? "Saving…" : submitLabel}</Button>
-      </div>}
     </form>
   );
 }

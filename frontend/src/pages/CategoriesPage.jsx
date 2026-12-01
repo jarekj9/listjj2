@@ -44,7 +44,6 @@ export default function CategoriesPage() {
     try {
       await api.post("/categories", draft);
       setDraft(blank);
-      setNotice({ type: "success", text: `“${draft.name.trim()}” is ready for your notes.` });
       await load();
     } catch (error) {
       setNotice({ type: "error", text: error.message });
