@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowDownWideNarrow, Download, FileUp, LoaderCircle, Plus, Search, X } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "../api.js";
@@ -10,6 +10,8 @@ import { Button } from "../components/ui/button.jsx";
 import { Input } from "../components/ui/input.jsx";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select.jsx";
 import { useNotebookFilters } from "../components/AppShell.jsx";
+
+const prefersReducedMotion = () => typeof window !== "undefined" && Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
 
 function FilterDate({ label, value, onChange, min, max }) {
   const id = `date-${label.replaceAll(" ", "-").toLowerCase()}`;
@@ -41,6 +43,45 @@ export default function ItemsPage() {
   const [notice, setNotice] = useState(null);
 
   const notifyError = (text) => setNotice({ type: "error", text });
+  const listRef = useRef(null);
+  const pendingMove = useRef(null);
+
+  // Animate rows from their previous position (FLIP) after a move reorders the list.
+  useLayoutEffect(() => {
+    const snapshot = pendingMove.current;
+    pendingMove.current = null;
+    if (!snapshot || !listRef.current || prefersReducedMotion()) return;
+    listRef.current.querySelectorAll("[data-item-id]").forEach((el) => {
+      const before = snapshot.rects.get(el.dataset.itemId);
+      if (!before) return;
+      const dy = before.top - el.getBoundingClientRect().top;
+      if (Math.abs(dy) >= 1) {
+        el.animate(
+          [{ transform: `translateY(${dy}px)` }, { transform: "translateY(0)" }],
+          { duration: 360, easing: "cubic-bezier(.2,.7,.2,1)" },
+        );
+      }
+      if (el.dataset.itemId === snapshot.movedId) {
+        el.animate(
+          [{ backgroundColor: "rgba(241,91,34,.16)" }, { backgroundColor: "rgba(241,91,34,0)" }],
+          { duration: 900, easing: "ease-out" },
+        );
+      }
+    });
+  }, [items]);
+
+  const moveItem = async (item, direction) => {
+    const rects = new Map();
+    listRef.current?.querySelectorAll("[data-item-id]").forEach((el) => rects.set(el.dataset.itemId, el.getBoundingClientRect()));
+    pendingMove.current = { rects, movedId: item.id };
+    try {
+      await api.post(`/items/${item.id}/move`, undefined, { direction });
+      await reload();
+    } catch (error) {
+      pendingMove.current = null;
+      notifyError(error.message || "That change could not be saved.");
+    }
+  };
 
   const loadCategories = useCallback(async () => {
     setReady(false);
@@ -219,12 +260,12 @@ export default function ItemsPage() {
           onAction={search || dateFrom || dateTo ? resetFilters : () => setAdding(true)}
         />
       ) : (
-        <section className="mt-3" aria-label="Notes">
+        <section ref={listRef} className="mt-3" aria-label="Notes">
           <div className="mb-1 flex items-center justify-between border-b border-[#dfe4da] pb-2.5">
             <h2 className="m-0 font-mono text-[9px] uppercase tracking-[.16em] text-[#58675d]">Recent notes</h2>
             <span className="text-[10px] text-[#58675d]">{items.length} {items.length === 1 ? "entry" : "entries"}</span>
           </div>
-          {items.map((item) => <ItemCard key={item.id} item={item} categories={categories} tags={tags} canMove={Boolean(categoryId)} onChanged={reload} onError={notifyError} />)}
+          {items.map((item) => <ItemCard key={item.id} item={item} categories={categories} tags={tags} canMove={Boolean(categoryId)} onChanged={reload} onError={notifyError} onMove={moveItem} />)}
         </section>
       )}
     </section>

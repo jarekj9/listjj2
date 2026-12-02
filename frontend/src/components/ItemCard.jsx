@@ -8,7 +8,7 @@ import { Badge } from "./ui/badge.jsx";
 import { Button } from "./ui/button.jsx";
 import { Checkbox } from "./ui/checkbox.jsx";
 
-export default function ItemCard({ item, categories, tags, canMove, onChanged, onError }) {
+export default function ItemCard({ item, categories, tags, canMove, onChanged, onError, onMove }) {
   const [editing, setEditing] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteBusy, setDeleteBusy] = useState(false);
@@ -73,7 +73,7 @@ export default function ItemCard({ item, categories, tags, canMove, onChanged, o
   }
 
   return (
-    <article className={cn("group border-b border-[#e6e8e0] py-2 first:pt-0.5 last:border-b-0 sm:py-2.5", !item.active && "bg-[#f1f3ee]")}>
+    <article data-item-id={item.id} className={cn("group border-b border-[#e6e8e0] py-2 first:pt-0.5 last:border-b-0 sm:py-2.5", !item.active && "bg-[#f1f3ee]")}>
       <div className="flex items-center gap-2.5">
         <Checkbox checked={item.active} onCheckedChange={toggleActive} aria-label={`${item.active ? "Complete" : "Reopen"} ${item.name}`} className="size-4 shrink-0 rounded-md border-[#b9c7b9] data-[state=checked]:border-[#345b45] data-[state=checked]:bg-[#345b45]" />
 
@@ -84,8 +84,8 @@ export default function ItemCard({ item, categories, tags, canMove, onChanged, o
 
         <div className="flex shrink-0 items-center gap-0.5">
           {canMove && <>
-            <Button type="button" variant="ghost" size="icon-sm" aria-label={`Move ${item.name} up`} title="Move up" onClick={() => run(() => api.post(`/items/${item.id}/move`, undefined, { direction: "up" }))} className="size-7 rounded-lg text-[#5d6c61] opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"><ArrowUp size={14} /></Button>
-            <Button type="button" variant="ghost" size="icon-sm" aria-label={`Move ${item.name} down`} title="Move down" onClick={() => run(() => api.post(`/items/${item.id}/move`, undefined, { direction: "down" }))} className="size-7 rounded-lg text-[#5d6c61] opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"><ArrowDown size={14} /></Button>
+            <Button type="button" variant="ghost" size="icon-sm" aria-label={`Move ${item.name} up`} title="Move up" onClick={() => onMove(item, "up")} className="size-7 rounded-lg text-[#5d6c61] opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"><ArrowUp size={14} /></Button>
+            <Button type="button" variant="ghost" size="icon-sm" aria-label={`Move ${item.name} down`} title="Move down" onClick={() => onMove(item, "down")} className="size-7 rounded-lg text-[#5d6c61] opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"><ArrowDown size={14} /></Button>
           </>}
           <Button type="button" variant="ghost" size="icon-sm" aria-label={`Edit ${item.name}`} title="Edit note" onClick={() => setEditing(true)} className="size-7 rounded-lg text-[#627468] opacity-100 transition-opacity hover:bg-[#e9eee4] sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"><Pencil size={14} /></Button>
           <Button type="button" variant="ghost" size="icon-sm" aria-label={`Delete ${item.name}`} title="Delete note" onClick={() => { setDeleteError(""); setDeleteOpen(true); }} className="size-7 rounded-lg text-[#7d4138] opacity-100 transition-opacity hover:bg-[#f7ece8] hover:text-[#8c362d] sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"><Trash2 size={14} /></Button>

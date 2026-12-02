@@ -54,7 +54,7 @@ frontend/
 | Users (admin) | List, create, update (email, password, role), delete. |
 | Categories | Per-user. Name (maximum 200 characters), description. CRUD. Category-name lookups use Unicode case folding. Deleting a category deletes its items. Recent category remembered per user. |
 | Items | Per-user. Name (maximum 500 characters), description, finite numeric value, active flag, tags, sequence number, created/modified timestamps, files. |
-| Ordering | Items ordered by `sequenceNumber` inside a category. New item gets `max+1` (or 1). Move up/down swaps sequence numbers with neighbour. "Sort by tags" renumbers items 0..n-1 by tags. |
+| Ordering | Items ordered by `sequenceNumber` inside a category. New item gets `max+1` (or 1). Move up/down swaps sequence numbers with neighbour; the UI animates the reorder (FLIP slide of rows over ~360ms plus a short orange highlight on the moved note, via Web Animations API; skipped under `prefers-reduced-motion`). "Sort by tags" renumbers items 0..n-1 by tags. |
 | Search | Filter by category, modified date range, and free text: space-separated words must match name or tags using Unicode case folding; `!word` excludes. |
 | Tags | Stored as comma separated text. Tag suggestions per user / category. |
 | Files | Upload/download/delete files attached to an item. Size limit `MAX_UPLOAD_MB`. |
